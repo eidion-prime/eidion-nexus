@@ -5,19 +5,60 @@ const API_URL = (
   import.meta.env.VITE_API_URL || ""
 ).replace(/\/$/, "");
 
+const MAX_MESSAGES = 60;
+const MEMORY_KEY = "eidion.memory.v1";
+const MAX_MESSAGE_CHARS = 4000;
+const HISTORY_SEND_LIMIT = 20;
+const WELCOME_MESSAGE = {
+  role: "assistant",
+  content:
+    "I am EIDION, your intelligent digital assistant. How can I help you today?",
+};
+
+function capMessages(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(
+      (message) =>
+        message &&
+        (message.role === "user" || message.role === "assistant") &&
+        typeof message.content === "string",
+    )
+    .map((message) => ({
+      role: message.role,
+      content: message.content.slice(0, MAX_MESSAGE_CHARS),
+    }))
+    .slice(-MAX_MESSAGES);
+}
+
+function loadMemory() {
+  try {
+    const raw = localStorage.getItem(MEMORY_KEY);
+    if (!raw) return { messages: [WELCOME_MESSAGE], conversationId: null };
+    const parsed = JSON.parse(raw);
+    const stored = Array.isArray(parsed) ? parsed : parsed.messages;
+    const messages = capMessages(stored);
+    return {
+      messages: messages.length ? messages : [WELCOME_MESSAGE],
+      conversationId:
+        !Array.isArray(parsed) && typeof parsed.conversationId === "string"
+          ? parsed.conversationId
+          : null,
+    };
+  } catch {
+    return { messages: [WELCOME_MESSAGE], conversationId: null };
+  }
+}
+
 export default function ChatPanel() {
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      content:
-        "I am EIDION, your intelligent digital assistant. How can I help you today?",
-    },
-  ]);
+  const [initialMemory] = useState(loadMemory);
+  const [messages, setMessages] = useState(initialMemory.messages);
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [connection, setConnection] = useState("checking");
-  const [conversationId, setConversationId] = useState(null);
+  const [conversationId, setConversationId] = useState(
+    initialMemory.conversationId,
+  );
   const [provider, setProvider] = useState("openai");
   useEffect(() => { const m=document.querySelector(".chat-messages"); if(m) m.scrollTop=m.scrollHeight; if(loading===false) document.querySelector(".chat-input")?.focus({preventScroll:true}); }, [messages, loading]);
 
@@ -43,6 +84,25 @@ export default function ChatPanel() {
     checkConnection();
   }, []);
 
+  useEffect(() => {
+    try {
+      if (messages.length <= 1 && !conversationId) {
+        localStorage.removeItem(MEMORY_KEY);
+        return;
+      }
+      localStorage.setItem(
+        MEMORY_KEY,
+        JSON.stringify({
+          version: 1,
+          conversationId,
+          messages: capMessages(messages),
+        }),
+      );
+    } catch {
+      // Memory is best-effort; chat still works without storage.
+    }
+  }, [messages, conversationId]);
+
   async function sendMessage(event) {
     event.preventDefault();
 
@@ -64,10 +124,11 @@ export default function ChatPanel() {
       return;
     }
 
-    setMessages((previous) => [
-      ...previous,
-      { role: "user", content: message },
+    const nextMessages = capMessages([
+      ...messages,
+      { role: "user", content: message.slice(0, MAX_MESSAGE_CHARS) },
     ]);
+    setMessages(nextMessages);
 
     setInput("");
     setLoading(true);
@@ -81,6 +142,7 @@ export default function ChatPanel() {
         body: JSON.stringify({
           message,
           conversation_id: conversationId,
+          history: nextMessages.slice(-HISTORY_SEND_LIMIT),
         }),
       });
 
@@ -97,7 +159,7 @@ export default function ChatPanel() {
         ...previous,
         {
           role: "assistant",
-          content: data.reply,
+          content: String(data.reply || "").slice(0, MAX_MESSAGE_CHARS),
         },
       ]);
     } catch (error) {
@@ -111,6 +173,18 @@ export default function ChatPanel() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function clearMemory() {
+    if (loading) return;
+    try {
+      localStorage.removeItem(MEMORY_KEY);
+    } catch {
+      // Ignore storage errors; state below still resets the chat.
+    }
+    setConversationId(null);
+    setMessages([WELCOME_MESSAGE]);
+    setInput("");
   }
 
   function newConversation() {
@@ -135,14 +209,27 @@ export default function ChatPanel() {
           <p>Talk to your intelligence engine.</p>
         </div>
 
-        <button
-          className="new-chat-button"
+        <div className="chat-actions">
+          <button
+            className="new-chat-button"
           onClick={newConversation}
           disabled={loading}
         >
-          + New chat
-        </button>
+            + New chat
+          </button>
+          <button
+            className="new-chat-button clear-memory-button"
+            onClick={clearMemory}
+            disabled={loading}
+          >
+            Clear memory
+          </button>
+        </div>
       </div>
+      <p className="memory-note">
+        Memory is stored only on this device (browser local storage).
+        Clear memory removes it.
+      </p>
 
       <div className="chat-status">
         <span className={`status-dot ${connection}`} />
