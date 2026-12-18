@@ -1,6 +1,6 @@
 
-import { useMemo, useRef, Suspense } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, Suspense } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   OrbitControls,
   Stars,
@@ -12,12 +12,30 @@ import "./App.css";
 import ChatPanel from "./ChatPanel";
 import ErrorBoundary from "./ErrorBoundary";
 
+const BRAIN_URL = `${import.meta.env.BASE_URL}models/brain.glb`;
+const REDUCED_MOTION =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Keep the whole Neural Core in frame on narrow (phone) viewports:
+// dolly the camera back as the stage aspect ratio shrinks.
+function CameraRig() {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  useEffect(() => {
+    const aspect = size.width / Math.max(size.height, 1);
+    camera.position.z = Math.min(8.5, Math.max(5, 5.2 / Math.max(aspect, 0.55)));
+    camera.updateProjectionMatrix();
+  }, [camera, size]);
+  return null;
+}
+
 // ---------------------------------------------
 // HOLOGRAPHIC BRAIN
 // ---------------------------------------------
 
 function HolographicBrain() {
-  const { scene } = useGLTF("/models/brain.glb");
+  const { scene } = useGLTF(BRAIN_URL);
   const brain = useRef();
   const glow = useRef();
 
@@ -69,6 +87,7 @@ function HolographicBrain() {
   }, [scene]);
 
   useFrame((state) => {
+    if (REDUCED_MOTION) return;
     const time = state.clock.elapsedTime;
     const phase = (time * 1.1) % 1;
 
@@ -111,7 +130,7 @@ function EnergyRings() {
   const rings = useRef();
 
   useFrame((state, delta) => {
-    if (!rings.current) return;
+    if (!rings.current || REDUCED_MOTION) return;
 
     rings.current.rotation.y += delta * 0.12;
     rings.current.rotation.z += delta * 0.025;
@@ -156,6 +175,7 @@ function Scene() {
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#050505"]} />
+      <CameraRig />
 
       <ambientLight intensity={1.5} />
 
@@ -271,4 +291,4 @@ export default function App() {
   );
 }
 
-useGLTF.preload("/models/brain.glb");
+useGLTF.preload(BRAIN_URL);

@@ -87,7 +87,7 @@ export default function ChatPanel() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "AI request failed");
+        throw new Error(data.detail || data.error || "AI request failed");
       }
 
       setConversationId(data.conversation_id);
@@ -189,7 +189,7 @@ export default function ChatPanel() {
             placeholder="Ask EIDION anything..."
             disabled={loading}
             aria-label="Message EIDION"
-            maxLength={12000}
+            maxLength={4000}
           />
 
           <button
