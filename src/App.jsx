@@ -19,6 +19,7 @@ import AegisPanel from "./AegisPanel";
 import FeaturesPanel from "./FeaturesPanel";
 import TrustPanel from "./TrustPanel";
 import GrowthPanel from "./GrowthPanel";
+import SocialPanel from "./SocialPanel";
 import NavShell from "./NavShell";
 import NeuralCore from "./NeuralCore";
 import { NeuralCoreControls, NeuralViewRig } from "./NeuralCoreControls";
@@ -303,6 +304,7 @@ export default function App() {
       <FeaturesPanel />
 <TrustPanel />
 <GrowthPanel />
+<SocialPanel />
 
       <BookmarksPanel />
 
