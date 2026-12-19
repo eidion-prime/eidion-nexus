@@ -17,6 +17,7 @@ import VirtualComputer from "./VirtualComputer";
 import VoicePanel from "./VoicePanel";
 import AegisPanel from "./AegisPanel";
 import FeaturesPanel from "./FeaturesPanel";
+import TrustPanel from "./TrustPanel";
 import NavShell from "./NavShell";
 import NeuralCore from "./NeuralCore";
 import { NeuralCoreControls, NeuralViewRig } from "./NeuralCoreControls";
@@ -299,6 +300,7 @@ export default function App() {
       <VirtualComputer />
       <AegisPanel />
       <FeaturesPanel />
+<TrustPanel />
 
       <BookmarksPanel />
 
