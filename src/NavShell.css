@@ -1,0 +1,22 @@
+.navshell-top{position:sticky;top:0;z-index:100;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:rgba(3,10,18,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(34,211,238,.4);color:#e8fbff}
+.navshell-top strong{letter-spacing:.3em;color:#67e8f9}
+.navshell-tabs{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.navshell-tabs button,.navshell-top>button{padding:9px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:transparent;color:#cffafe;cursor:pointer}
+.navshell-tabs button.active{border-color:#f5c451;color:#fde68a;box-shadow:0 0 16px rgba(245,196,81,.35)}
+.navshell-search{position:relative}
+.navshell-search input{padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.45);background:#071827;color:#fff;min-width:210px}
+.navshell-search ul{position:absolute;right:0;top:48px;width:280px;list-style:none;margin:0;padding:8px;border:1px solid rgba(103,232,249,.45);border-radius:14px;background:#04121f;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.navshell-search li button{width:100%;text-align:left;padding:10px;border:0;border-radius:9px;background:transparent;color:#e8fbff;cursor:pointer}
+.navshell-search li button:hover{background:rgba(34,211,238,.15)}
+.navshell-help{position:fixed;right:16px;top:74px;z-index:120;max-width:340px;padding:18px;border:1px solid rgba(245,196,81,.6);border-radius:16px;background:#100c04;color:#fff7e0;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.navshell-help button{padding:8px 16px;border-radius:999px;border:1px solid rgba(245,196,81,.6);background:transparent;color:#fde68a;cursor:pointer}
+.navshell-bottom{display:none}
+@media (max-width:760px){
+  .navshell-tabs{display:none}
+  .navshell-search{flex:1}.navshell-search input{width:100%;box-sizing:border-box;min-width:0}
+  .navshell-bottom{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:110;justify-content:space-around;padding:8px 4px;border:1px solid rgba(103,232,249,.45);border-radius:18px;background:rgba(3,10,18,.94);backdrop-filter:blur(14px)}
+  .navshell-bottom button{display:grid;justify-items:center;gap:2px;border:0;background:transparent;color:#a5f3fc;font-size:11px;cursor:pointer;padding:6px}
+  .navshell-bottom button span{font-size:19px}
+  .navshell-bottom button.active{color:#fde68a}
+  body{padding-bottom:84px}
+}
