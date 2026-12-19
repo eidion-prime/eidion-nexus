@@ -1,3 +1,4 @@
+html body .brain-stage{min-height:0!important;max-height:320px!important}html body .hero h1{color:transparent!important;-webkit-text-fill-color:transparent!important}html body .hero-copy{margin-top:-70px!important}html body .core-label{display:none!important}
 html body .hero{min-height:0!important;padding:8px 0 0!important;gap:0!important}html body .hero-copy{padding:0!important;margin:-18px 0 0!important}html body .brain-stage{width:min(62vw,330px)!important;height:min(62vw,330px)!important}html body .description{padding:0 64px!important}html body .orbit-wrap{height:104px!important;margin-top:2px!important}html body .launch-button{margin-top:12px!important}
 /* EIDION Premium JARVIS + Living Neural OS */
 :root{--eid:#67e8f9;--eid2:#a78bfa;--glass:rgba(10,18,32,.62);--line:rgba(148,233,255,.18);--txt:#eef7ff;--mut:#9fb3c8}
