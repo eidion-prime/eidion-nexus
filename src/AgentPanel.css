@@ -22,3 +22,17 @@
 .agent-step-text span{opacity:.75;font-size:14px}
 .agent-gate{color:#d4af37;font-weight:700}
 .agent-step-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.agent-kicker{letter-spacing:.35em;font-size:11px;color:#22d3ee}
+.agent-form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.agent-form input{flex:1;min-width:240px;padding:13px;border-radius:12px;border:1px solid rgba(34,211,238,.45);background:#071827;color:#fff}
+.agent-source{color:#f5c451}
+.agent-steps{display:grid;gap:10px;padding-left:20px}
+.agent-step{border:1px solid rgba(103,232,249,.28);border-radius:12px;padding:12px}
+.agent-step div:first-child{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.agent-step span{color:#67e8f9;text-transform:capitalize}
+.agent-step.status-running{border-color:#f5c451;box-shadow:0 0 18px rgba(245,196,81,.25)}
+.agent-step.status-done{border-color:rgba(74,222,128,.65)}
+.agent-step.status-waiting-approval{border-color:#f472b6;box-shadow:0 0 18px rgba(244,114,182,.25)}
+.agent-result{color:#a7f3d0;overflow-wrap:anywhere}
+.agent-approval{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.agent-report{border:1px solid rgba(245,196,81,.55);border-radius:12px;padding:14px;background:rgba(245,196,81,.08)}
