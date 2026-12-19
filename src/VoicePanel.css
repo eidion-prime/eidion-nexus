@@ -1,0 +1,10 @@
+.voice-panel{max-width:1100px;margin:24px auto;padding:24px;border:1px solid rgba(245,196,81,.45);border-radius:18px;background:rgba(10,8,4,.78);color:#fff7e0}
+.voice-kicker{letter-spacing:.35em;font-size:11px;color:#f5c451;margin:0}
+.voice-panel h2{margin:4px 0;font-size:30px;color:#fff}
+.voice-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.voice-controls button,.voice-form button{padding:12px 20px;border-radius:999px;border:1px solid rgba(245,196,81,.6);background:transparent;color:#fde68a;cursor:pointer;font-size:16px}
+.voice-mic{font-size:19px!important;background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(245,196,81,.25))!important;color:#fff!important}
+.voice-mic.listening{border-color:#f472b6!important;box-shadow:0 0 22px rgba(244,114,182,.55)}
+.voice-form{display:flex;gap:10px;flex-wrap:wrap}
+.voice-form input{flex:1;min-width:240px;padding:13px;border-radius:12px;border:1px solid rgba(245,196,81,.45);background:#171106;color:#fff}
+.voice-reply{border:1px solid rgba(103,232,249,.45);border-radius:12px;padding:14px;background:rgba(34,211,238,.08);color:#e8fbff}

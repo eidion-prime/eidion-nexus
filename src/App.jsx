@@ -14,6 +14,7 @@ import BookmarksPanel from "./BookmarksPanel";
 import OmniboxPanel from "./OmniboxPanel";
 import AgentPanel from "./AgentPanel";
 import VirtualComputer from "./VirtualComputer";
+import VoicePanel from "./VoicePanel";
 import NeuralCore from "./NeuralCore";
 import ErrorBoundary from "./ErrorBoundary";
 
@@ -286,6 +287,7 @@ export default function App() {
         <ChatPanel />
       </div>
 
+      <VoicePanel />
       <OmniboxPanel />
         <AgentPanel />
       <VirtualComputer />
