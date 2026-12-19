@@ -17,7 +17,7 @@ export function fallbackPlan(goal) {
     { tool: "memory_note", text: "Agent goal: " + goal, title: "Save a memory note" },
     { tool: "task_list", goal, title: "Create a task list" },
   ];
-  if (GATED_WORDS.some((word) => lower.includes(word))) steps.push({ tool: "external", title: "External action requested", detail: goal });
+  if (GATED_WORDS.some((word) => new RegExp("\\b" + word + "\\b").test(lower))) steps.push({ tool: "external", title: "External action requested", detail: goal });
   steps.push({ tool: "note", text: "Agent report for: " + goal, title: "Write final note" });
   return steps;
 }
@@ -47,7 +47,7 @@ export async function planViaWorker(goal) {
 export function isGated(step) {
   if (step.tool === "external") return true;
   const text = (step.title + " " + (step.detail || "") + " " + (step.text || "")).toLowerCase();
-  return step.tool !== "search" && step.tool !== "bookmark" && GATED_WORDS.some((word) => text.includes(word));
+  return step.tool !== "search" && step.tool !== "bookmark" && GATED_WORDS.some((word) => new RegExp("\\b" + word + "\\b").test(text));
 }
 export async function executeStep(step, goal) {
   await new Promise((resolve) => setTimeout(resolve, 450));
