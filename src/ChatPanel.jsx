@@ -302,7 +302,8 @@ const [attachment, setAttachment] = useState(null); const [fileBusy, setFileBusy
           )}
         </div>
 
-        <form className="chat-input-area" onSubmit={sendMessage}>
+        {attachment && (<div className="chat-attach-chip">📎 {attachment.name} · {attachment.text.length} chars <button type="button" onClick={() => setAttachment(null)}>Remove</button></div>)}
+      <form className="chat-input-area" onSubmit={sendMessage}>
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}
