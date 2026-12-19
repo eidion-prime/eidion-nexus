@@ -19,6 +19,7 @@ import AegisPanel from "./AegisPanel";
 import FeaturesPanel from "./FeaturesPanel";
 import NavShell from "./NavShell";
 import NeuralCore from "./NeuralCore";
+import { NeuralCoreControls, NeuralViewRig } from "./NeuralCoreControls";
 import ErrorBoundary from "./ErrorBoundary";
 
 const BRAIN_URL = `${import.meta.env.BASE_URL}models/brain.glb`;
@@ -184,7 +185,7 @@ function Scene() {
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#050505"]} />
-      <CameraRig />
+      <NeuralViewRig />
 
       <ambientLight intensity={1.5} />
 
@@ -208,7 +209,7 @@ function Scene() {
       
 
       <OrbitControls
-        enableZoom={false}
+        enableZoom={false} minDistance={3} maxDistance={9}
         enablePan={false}
         rotateSpeed={0.5}
         minPolarAngle={Math.PI / 3}
@@ -277,6 +278,7 @@ export default function App() {
 
         <div className="brain-stage">
           <ErrorBoundary><Scene /></ErrorBoundary>
+<NeuralCoreControls />
           <div className="core-label">
             EIDION NEURAL CORE
           </div>

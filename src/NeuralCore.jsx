@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { neuralView } from "./NeuralCoreControls";
 import * as THREE from "three";
 
 const BRAIN_URL = import.meta.env.BASE_URL + "models/brain.glb";
@@ -135,7 +136,7 @@ export default function NeuralCore() {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (root.current) {
-      const targetY = reduced ? 0 : state.pointer.x * 0.45;
+      neuralView.spinOffset = (neuralView.spinOffset || 0) + neuralView.spin; neuralView.spin = 0; if (neuralView.lastReset !== neuralView.resetNonce) { neuralView.lastReset = neuralView.resetNonce; neuralView.spinOffset = 0; } const targetY = neuralView.paused ? root.current.rotation.y : (reduced ? 0 : state.pointer.x * 0.45) + neuralView.spinOffset;
       const targetX = reduced ? 0 : -state.pointer.y * 0.28;
       root.current.rotation.y = THREE.MathUtils.lerp(root.current.rotation.y, targetY + (reduced ? 0 : Math.sin(t * 0.18) * 0.22), 0.045);
       root.current.rotation.x = THREE.MathUtils.lerp(root.current.rotation.x, targetX, 0.045);
@@ -150,7 +151,7 @@ export default function NeuralCore() {
       const breath = reduced ? 1 : 1 + Math.sin(t * 1.1) * 0.07;
       aura.current.scale.setScalar(breath);
       aura.current.material.opacity = reduced ? 0.05 : 0.045 + (Math.sin(t * 1.1) + 1) * 0.025;
-      if (!reduced) aura.current.rotation.y += delta * 0.08;
+      if (!reduced && !neuralView.paused) aura.current.rotation.y += delta * 0.08;
     }
     bridgePulses.current.forEach((mesh, i) => {
       if (!mesh) return;
@@ -164,7 +165,7 @@ export default function NeuralCore() {
       const u = reduced ? path.offset : (t * path.speed + path.offset) % 1;
       mesh.position.copy(path.curve.getPoint(u));
     });
-    if (particles.current && !reduced) particles.current.rotation.y += delta * 0.025;
+    if (particles.current && !reduced && !neuralView.paused) particles.current.rotation.y += delta * 0.025;
   });
   return (
     <group ref={root}>
