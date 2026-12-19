@@ -1,0 +1,18 @@
+.bookmarks-panel{max-width:960px;margin:24px auto;padding:24px;border:1px solid rgba(212,175,55,.35);border-radius:16px;background:rgba(10,10,12,.72);color:#f5eeda}
+.bookmarks-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.bookmarks-heading h2{margin:4px 0;font-size:28px}
+.bookmarks-heading p{margin:0;opacity:.75}
+.bookmarks-count{border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:2px 12px;color:#d4af37}
+.bookmarks-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bookmarks-form input,.bookmarks-search{flex:1 1 200px;padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.35);background:#111;color:#fff}
+.bookmarks-form button{padding:12px 22px;border:0;border-radius:10px;background:#d4af37;color:#111;font-weight:700;cursor:pointer}
+.bookmarks-form button:disabled{opacity:.45;cursor:default}
+.bookmarks-search{width:100%;box-sizing:border-box;margin-top:12px}
+.bookmarks-error{color:#ff9c9c}
+.bookmarks-empty{opacity:.7}
+.bookmarks-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.bookmarks-list li{display:flex;align-items:center;gap:10px;border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:12px 14px}
+.bookmarks-list a{flex:1;min-width:0;color:inherit;text-decoration:none;display:grid;gap:2px}
+.bookmark-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookmark-url{opacity:.65;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookmarks-list li button{background:none;border:0;color:#d4af37;font-size:16px;cursor:pointer;padding:6px}
