@@ -15,6 +15,7 @@ import OmniboxPanel from "./OmniboxPanel";
 import AgentPanel from "./AgentPanel";
 import VirtualComputer from "./VirtualComputer";
 import VoicePanel from "./VoicePanel";
+import AegisPanel from "./AegisPanel";
 import NeuralCore from "./NeuralCore";
 import ErrorBoundary from "./ErrorBoundary";
 
@@ -291,6 +292,7 @@ export default function App() {
       <OmniboxPanel />
         <AgentPanel />
       <VirtualComputer />
+      <AegisPanel />
 
       <BookmarksPanel />
 

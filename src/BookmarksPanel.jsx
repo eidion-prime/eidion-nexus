@@ -10,6 +10,7 @@ export default function BookmarksPanel() {
   const [error, setError] = useState("");
 
   useEffect(() => { saveBookmarks(bookmarks); }, [bookmarks]);
+  useEffect(() => { const onRefresh = () => setBookmarks(loadBookmarks()); window.addEventListener("eidion:vc-refresh", onRefresh); return () => window.removeEventListener("eidion:vc-refresh", onRefresh); }, []);
 
   function onAdd(event) {
     event.preventDefault();

@@ -10,6 +10,7 @@ export default function OmniboxPanel() {
   const [query, setQuery] = useState("");
 
   useEffect(() => { saveHistory(history); }, [history]);
+  useEffect(() => { const onRefresh = () => setHistory(loadHistory()); window.addEventListener("eidion:vc-refresh", onRefresh); return () => window.removeEventListener("eidion:vc-refresh", onRefresh); }, []);
 
   function open(entry) {
     setHistory((current) => recordVisit(current, entry));

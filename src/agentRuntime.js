@@ -1,3 +1,4 @@
+import { logAudit } from "./audit";
 import { addBookmark, loadBookmarks, saveBookmarks } from "./bookmarks";
 import { loadHistory, recordVisit, resolveOmnibox, saveHistory } from "./history";
 import { createPlan, loadTasks, saveTasks } from "./agentTasks";
@@ -49,7 +50,7 @@ export function isGated(step) {
   const text = (step.title + " " + (step.detail || "") + " " + (step.text || "")).toLowerCase();
   return step.tool !== "search" && step.tool !== "bookmark" && GATED_WORDS.some((word) => new RegExp("\\b" + word + "\\b").test(text));
 }
-export async function executeStep(step, goal) {
+export async function executeStep(step, goal) { logAudit("agent", "Tool " + step.tool + ": " + (step.title || goal));
   await new Promise((resolve) => setTimeout(resolve, 450));
   if (step.tool === "open_app") { openApp(step.app || "browser"); return "Opened " + (step.app || "browser") + " in Virtual Computer."; }
   if (step.tool === "search") {

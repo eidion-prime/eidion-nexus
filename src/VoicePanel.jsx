@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import "./VoicePanel.css";
+import { logAudit } from "./audit";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
@@ -26,7 +27,7 @@ export default function VoicePanel() {
   }
   async function askEidion(text) {
     const clean = text.trim(); if (!clean) return;
-    setStatus("Asking EIDION…"); setReply("");
+    logAudit("voice", "Voice ask: " + clean.slice(0, 120)); setStatus("Asking EIDION…"); setReply("");
     try {
       const response = await fetch(API_URL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: clean, history: [] }) });
       const data = await response.json().catch(() => ({}));
