@@ -283,8 +283,9 @@ export default function App() {
         <ChatPanel />
       </div>
 
+      <OmniboxPanel />
+
       <BookmarksPanel />
-        <OmniboxPanel />
 
       <footer>
         <span>EIDION TECHNOLOGIES</span>

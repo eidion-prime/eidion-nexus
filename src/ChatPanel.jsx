@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./ChatPanel.css";
+import { exportMemory, parseMemoryImport } from "./memoryTransfer.js";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || ""
@@ -60,6 +61,8 @@ export default function ChatPanel() {
     initialMemory.conversationId,
   );
   const [provider, setProvider] = useState("openai");
+  const [memoryStatus, setMemoryStatus] = useState("");
+  const importInputRef = useRef(null);
   useEffect(() => { const m=document.querySelector(".chat-messages"); if(m) m.scrollTop=m.scrollHeight; if(loading===false) document.querySelector(".chat-input")?.focus({preventScroll:true}); }, [messages, loading]);
 
   useEffect(() => {
@@ -187,6 +190,47 @@ export default function ChatPanel() {
     setInput("");
   }
 
+  function handleExportMemory() {
+    try {
+      const blob = new Blob(
+        [exportMemory({ messages, conversationId })],
+        { type: "application/json" },
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `eidion-memory-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setMemoryStatus("Memory exported. Keep the file safe — it is your copy.");
+    } catch {
+      setMemoryStatus("Export failed in this browser.");
+    }
+  }
+
+  async function handleImportMemory(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || loading) return;
+    try {
+      const result = parseMemoryImport(await file.text());
+      if (!result.ok) {
+        setMemoryStatus(`Import failed: ${result.error}`);
+        return;
+      }
+      setConversationId(result.conversationId);
+      setMessages(result.messages);
+      setInput("");
+      setMemoryStatus(
+        `Memory imported: ${result.messages.length} messages restored.`,
+      );
+    } catch {
+      setMemoryStatus("Import failed: could not read that file.");
+    }
+  }
+
   function newConversation() {
     if (loading) return;
 
@@ -224,12 +268,40 @@ export default function ChatPanel() {
           >
             Clear memory
           </button>
+          <button
+            className="new-chat-button"
+            onClick={handleExportMemory}
+            disabled={loading}
+          >
+            Export memory
+          </button>
+          <button
+            className="new-chat-button"
+            onClick={() => importInputRef.current?.click()}
+            disabled={loading}
+          >
+            Import memory
+          </button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportMemory}
+            hidden
+            aria-label="Import EIDION memory file"
+          />
         </div>
       </div>
       <p className="memory-note">
         Memory is stored only on this device (browser local storage).
-        Clear memory removes it.
+        Clear memory removes it. Export saves your own backup file;
+        Import restores one, replacing the current memory.
       </p>
+      {memoryStatus && (
+        <p className="memory-note" role="status">
+          {memoryStatus}
+        </p>
+      )}
 
       <div className="chat-status">
         <span className={`status-dot ${connection}`} />

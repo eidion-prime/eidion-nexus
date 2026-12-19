@@ -1,76 +1,76 @@
+// Phase 5 (NEXUS Browser) stage 2: omnibox quick-search + device-local history.
+// Pure logic, no network calls from EIDION itself: navigation opens a new tab.
+// Only http/https destinations are ever produced (AEGIS); anything else
+// (javascript:, data:, credentials, plain words) becomes a web search.
+import { normalizeUrl } from "./bookmarks.js";
+
 export const HISTORY_KEY = "eidion.history.v1";
-export const MAX_HISTORY = 50;
+export const MAX_HISTORY = 200;
 export const MAX_QUERY_CHARS = 500;
-const SEARCH_URL = "https://duckduckgo.com/?q=";
+export const SEARCH_BASE = "https://duckduckgo.com/?q=";
 
 export function resolveOmnibox(raw) {
-  const input = String(raw || "").trim().slice(0, MAX_QUERY_CHARS);
+  if (typeof raw !== "string") return null;
+  const input = raw.trim().slice(0, MAX_QUERY_CHARS);
   if (!input) return null;
-  if (/^https?:\/\//i.test(input)) {
-    try {
-      return { type: "url", query: input, url: new URL(input).href };
-    } catch {
-      return null;
-    }
+  // A single token that normalizes to a safe http/https URL navigates directly.
+  if (!/\s/.test(input)) {
+    const url = normalizeUrl(input);
+    if (url) return { kind: "url", url, title: new URL(url).hostname };
   }
-  const domainLike =
-    !/\s/.test(input) &&
-    /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s]*)?$/i.test(input);
-  if (domainLike) {
-    try {
-      return { type: "url", query: input, url: new URL(`https://${input}`).href };
-    } catch {
-      return null;
-    }
-  }
-  return { type: "search", query: input, url: SEARCH_URL + encodeURIComponent(input) };
+  return { kind: "search", url: SEARCH_BASE + encodeURIComponent(input), title: `Search: ${input}`.slice(0, 120) };
 }
 
-function sanitize(list) {
-  return (Array.isArray(list) ? list : [])
-    .filter((e) => e && typeof e.query === "string" && typeof e.url === "string")
-    .map((e) => ({
-      id: typeof e.id === "string" ? e.id : `${e.url}-${e.ts || 0}`,
-      type: e.type === "url" ? "url" : "search",
-      query: e.query.slice(0, MAX_QUERY_CHARS),
-      url: e.url.slice(0, 2048),
-      ts: Number(e.ts) || 0,
-    }))
-    .slice(0, MAX_HISTORY);
+export function sanitizeHistory(list) {
+  const seen = new Set(); const out = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    if (!item || typeof item !== "object") continue;
+    const url = normalizeUrl(item.url);
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const title = (typeof item.title === "string" && item.title.trim()
+      ? item.title.trim() : new URL(url).hostname).slice(0, 120);
+    out.push({
+      title, url,
+      visitedAt: Number.isFinite(item.visitedAt) ? item.visitedAt : 0,
+      visits: Number.isFinite(item.visits) && item.visits > 0 ? Math.floor(item.visits) : 1,
+    });
+    if (out.length >= MAX_HISTORY) break;
+  }
+  return out;
 }
 
-export function loadHistory() {
+export function recordVisit(list, entry, now = Date.now()) {
+  const url = entry && normalizeUrl(entry.url);
+  if (!url) return sanitizeHistory(list);
+  const current = sanitizeHistory(list);
+  const existing = current.find((h) => h.url === url);
+  const title = (typeof entry.title === "string" && entry.title.trim()
+    ? entry.title.trim() : existing?.title || new URL(url).hostname).slice(0, 120);
+  const next = [{ title, url, visitedAt: now, visits: (existing?.visits || 0) + 1 },
+    ...current.filter((h) => h.url !== url)];
+  return next.slice(0, MAX_HISTORY);
+}
+
+export function removeHistoryEntry(list, url) {
+  return sanitizeHistory(list).filter((h) => h.url !== url);
+}
+
+export function searchHistory(list, query) {
+  const q = typeof query === "string" ? query.trim().toLowerCase() : "";
+  const all = sanitizeHistory(list);
+  if (!q) return all;
+  return all.filter((h) => h.title.toLowerCase().includes(q) || h.url.toLowerCase().includes(q));
+}
+
+export function loadHistory(storage) {
   try {
-    return sanitize(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"));
-  } catch {
-    return [];
-  }
+    const raw = (storage || localStorage).getItem(HISTORY_KEY);
+    return raw ? sanitizeHistory(JSON.parse(raw)) : [];
+  } catch { return []; }
 }
 
-export function saveHistory(list) {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(sanitize(list)));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function addHistoryEntry(list, resolved) {
-  const entry = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    type: resolved.type,
-    query: resolved.query,
-    url: resolved.url,
-    ts: Date.now(),
-  };
-  return sanitize([entry, ...list.filter((e) => e.url !== resolved.url)]);
-}
-
-export function clearStoredHistory() {
-  try {
-    localStorage.removeItem(HISTORY_KEY);
-  } catch {
-    // History is best-effort; state still resets.
-  }
+export function saveHistory(list, storage) {
+  try { (storage || localStorage).setItem(HISTORY_KEY, JSON.stringify(sanitizeHistory(list))); return true; }
+  catch { return false; }
 }

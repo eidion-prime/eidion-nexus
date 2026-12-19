@@ -1,101 +1,76 @@
 import { useEffect, useState } from "react";
-import {
-  addHistoryEntry,
-  clearStoredHistory,
-  loadHistory,
-  resolveOmnibox,
-  saveHistory,
-} from "./history";
 import "./OmniboxPanel.css";
+import {
+  loadHistory, recordVisit, removeHistoryEntry, resolveOmnibox, saveHistory, searchHistory,
+} from "./history.js";
 
 export default function OmniboxPanel() {
+  const [history, setHistory] = useState(() => loadHistory());
   const [input, setInput] = useState("");
-  const [history, setHistory] = useState(loadHistory);
-  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (history.length) saveHistory(history);
-  }, [history]);
+  useEffect(() => { saveHistory(history); }, [history]);
 
-  function go(event) {
+  function open(entry) {
+    setHistory((current) => recordVisit(current, entry));
+    window.open(entry.url, "_blank", "noopener,noreferrer");
+  }
+
+  function onGo(event) {
     event.preventDefault();
     const resolved = resolveOmnibox(input);
-    if (!resolved) {
-      setError("Enter a search or a valid URL.");
-      return;
-    }
-    setError("");
-    setHistory((previous) => addHistoryEntry(previous, resolved));
+    if (!resolved) return;
     setInput("");
-    window.open(resolved.url, "_blank", "noopener,noreferrer");
+    open(resolved);
   }
 
-  function clearHistory() {
-    clearStoredHistory();
-    setHistory([]);
-  }
-
-  function removeEntry(id) {
-    setHistory((previous) => {
-      const next = previous.filter((entry) => entry.id !== id);
-      if (!next.length) clearStoredHistory();
-      return next;
-    });
-  }
+  const visible = searchHistory(history, query).slice(0, 20);
 
   return (
     <section className="omnibox-panel" aria-label="NEXUS quick search and history">
       <div className="omnibox-heading">
         <div>
-          <p className="omnibox-kicker">NEXUS BROWSER</p>
-          <h2>Quick search</h2>
-          <p>Search the web or enter a URL. History is saved only on this device.</p>
+          <span className="eyebrow">NEXUS BROWSER</span>
+          <h2>Quick Search</h2>
+          <p>Type a web address or words to search. History stays only on this device.</p>
         </div>
-        <span className="omnibox-count">{history.length}</span>
+        {history.length > 0 && (
+          <button type="button" className="omnibox-clear" onClick={() => setHistory([])}>
+            Clear history
+          </button>
+        )}
       </div>
-      <form className="omnibox-form" onSubmit={go}>
-        <input
-          aria-label="Search or enter URL"
-          placeholder="Search the web or enter a URL"
-          value={input}
-          maxLength={500}
-          onChange={(event) => setInput(event.target.value)}
-        />
-        <button type="submit" disabled={!input.trim()}>
-          Go
-        </button>
+
+      <form className="omnibox-form" onSubmit={onGo}>
+        <input value={input} onChange={(e) => setInput(e.target.value)}
+          placeholder="Search the web or enter an address…" maxLength={500}
+          aria-label="Search or web address" />
+        <button type="submit" disabled={!input.trim()}>Go</button>
       </form>
-      {error ? <p className="omnibox-error">{error}</p> : null}
-      <div className="omnibox-history-heading">
-        <h3>History</h3>
-        <button type="button" onClick={clearHistory} disabled={!history.length}>
-          Clear history
-        </button>
-      </div>
-      {history.length ? (
+
+      {history.length > 0 && (
+        <input className="omnibox-search" value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search history…" aria-label="Search history" />
+      )}
+
+      {visible.length === 0 ? (
+        <p className="omnibox-empty">
+          {history.length ? "No history entry matches your search." : "No history yet. Your visits will appear here."}
+        </p>
+      ) : (
         <ul className="omnibox-list">
-          {history.map((entry) => (
-            <li key={entry.id}>
-              <a href={entry.url} target="_blank" rel="noreferrer">
-                <span className="omnibox-query">{entry.query}</span>
-                <span className="omnibox-url">
-                  {entry.type === "search" ? "Search · " : ""}
-                  {entry.url}
-                  {entry.ts ? ` · ${new Date(entry.ts).toLocaleString()}` : ""}
-                </span>
-              </a>
-              <button
-                type="button"
-                aria-label={`Remove ${entry.query} from history`}
-                onClick={() => removeEntry(entry.id)}
-              >
-                ×
+          {visible.map((h) => (
+            <li key={h.url}>
+              <button type="button" className="omnibox-entry" onClick={() => open(h)}>
+                <span className="omnibox-title">{h.title}</span>
+                <span className="omnibox-url">{h.url}{h.visits > 1 ? ` · ${h.visits} visits` : ""}</span>
               </button>
+              <button type="button" aria-label={`Remove ${h.title} from history`}
+                onClick={() => setHistory(removeHistoryEntry(history, h.url))}>✕</button>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="omnibox-empty">No history yet. Run a search above.</p>
       )}
     </section>
   );
