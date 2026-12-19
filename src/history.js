@@ -3,6 +3,7 @@
 // Only http/https destinations are ever produced (AEGIS); anything else
 // (javascript:, data:, credentials, plain words) becomes a web search.
 import { normalizeUrl } from "./bookmarks.js";
+import { notifyStorageChange } from "./storageSync.js";
 
 export const HISTORY_KEY = "eidion.history.v1";
 export const MAX_HISTORY = 200;
@@ -71,6 +72,9 @@ export function loadHistory(storage) {
 }
 
 export function saveHistory(list, storage) {
-  try { (storage || localStorage).setItem(HISTORY_KEY, JSON.stringify(sanitizeHistory(list))); return true; }
-  catch { return false; }
+  try {
+    (storage || localStorage).setItem(HISTORY_KEY, JSON.stringify(sanitizeHistory(list)));
+    if (!storage) notifyStorageChange(HISTORY_KEY);
+    return true;
+  } catch { return false; }
 }

@@ -1,3 +1,5 @@
+import { notifyStorageChange } from "./storageSync.js";
+
 export const AGENT_TASKS_KEY = "eidion.agentTasks.v1";
 export const MAX_TASKS = 30;
 export const MAX_GOAL_CHARS = 500;
@@ -45,6 +47,7 @@ export function saveTasks(list) {
   try {
     if (!list.length) localStorage.removeItem(AGENT_TASKS_KEY);
     else localStorage.setItem(AGENT_TASKS_KEY, JSON.stringify(sanitize(list)));
+    notifyStorageChange(AGENT_TASKS_KEY);
     return true;
   } catch { return false; }
 }

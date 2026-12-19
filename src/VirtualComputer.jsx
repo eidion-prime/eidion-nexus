@@ -3,6 +3,7 @@ import { loadBookmarks } from "./bookmarks";
 import { loadHistory, recordVisit, resolveOmnibox, saveHistory } from "./history";
 import { loadTasks } from "./agentTasks";
 import "./VirtualComputer.css";
+import { notifyStorageChange, subscribeStorage, writeStored } from "./storageSync.js";
 
 const APPS = [
   { id: "files", label: "Files", icon: "▦" },
@@ -14,7 +15,7 @@ const APPS = [
   { id: "control", label: "Control", icon: "⌘" },
 ];
 function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; } catch { return fallback; } }
-function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* best effort */ } }
+function writeJson(key, value) { writeStored(key, value); }
 
 export default function VirtualComputer() {
   const [open, setOpen] = useState({ browser: true, notes: true });
@@ -37,7 +38,8 @@ export default function VirtualComputer() {
     const onRefresh = () => setTick((value) => value + 1);
     window.addEventListener("eidion:open-app", onOpen);
     window.addEventListener("eidion:vc-refresh", onRefresh);
-    return () => { window.removeEventListener("eidion:open-app", onOpen); window.removeEventListener("eidion:vc-refresh", onRefresh); };
+    const unsubscribes = ["eidion.files.v1", "eidion.notes.v1", "eidion.terminal.v1", "eidion.memory.v1", "eidion.bookmarks.v1", "eidion.history.v1", "eidion.agentTasks.v1"].map((key) => subscribeStorage(key, onRefresh));
+    return () => { window.removeEventListener("eidion:open-app", onOpen); window.removeEventListener("eidion:vc-refresh", onRefresh); unsubscribes.forEach((unsubscribe) => unsubscribe()); };
   }, []);
   function startDrag(event, app) {
     const rect = event.currentTarget.parentElement.getBoundingClientRect();
@@ -106,7 +108,7 @@ function AppBody({ app, tick, pairCode, setPairCode, pairStatus, setPairStatus, 
       {files.length ? <ul className="vc-list">{files.map((file) => <li key={file.id}><strong>{file.name}</strong><span>{String(file.content || "").slice(0, 90)}</span></li>)}</ul> : <p>No local files yet.</p>}
     </div>
   );
-  if (app === "notes") return <textarea aria-label="Virtual Computer notes" value={notes} placeholder="Write notes… saved on this device" onChange={(event) => { setNotes(event.target.value); localStorage.setItem("eidion.notes.v1", event.target.value); }} />;
+  if (app === "notes") return <textarea aria-label="Virtual Computer notes" value={notes} placeholder="Write notes… saved on this device" onChange={(event) => { setNotes(event.target.value); try { localStorage.setItem("eidion.notes.v1", event.target.value); notifyStorageChange("eidion.notes.v1"); } catch { /* best effort */ } }} />;
   if (app === "terminal") {
     function run(event) {
       event.preventDefault();

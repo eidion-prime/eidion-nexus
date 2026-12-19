@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./BookmarksPanel.css";
-import { addBookmark, loadBookmarks, removeBookmark, saveBookmarks, searchBookmarks } from "./bookmarks.js";
+import { addBookmark, BOOKMARKS_KEY, loadBookmarks, removeBookmark, saveBookmarks, searchBookmarks } from "./bookmarks.js";
+import { subscribeStorage } from "./storageSync.js";
 
 export default function BookmarksPanel() {
   const [bookmarks, setBookmarks] = useState(() => loadBookmarks());
@@ -10,7 +11,15 @@ export default function BookmarksPanel() {
   const [error, setError] = useState("");
 
   useEffect(() => { saveBookmarks(bookmarks); }, [bookmarks]);
-  useEffect(() => { const onRefresh = () => setBookmarks(loadBookmarks()); window.addEventListener("eidion:vc-refresh", onRefresh); return () => window.removeEventListener("eidion:vc-refresh", onRefresh); }, []);
+  useEffect(() => {
+    const refresh = () => {
+      const next = loadBookmarks();
+      setBookmarks((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const unsubscribe = subscribeStorage(BOOKMARKS_KEY, refresh);
+    window.addEventListener("eidion:vc-refresh", refresh);
+    return () => { unsubscribe(); window.removeEventListener("eidion:vc-refresh", refresh); };
+  }, []);
 
   function onAdd(event) {
     event.preventDefault();

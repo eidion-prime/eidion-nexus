@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import "./OmniboxPanel.css";
 import {
-  loadHistory, recordVisit, removeHistoryEntry, resolveOmnibox, saveHistory, searchHistory,
+  HISTORY_KEY, loadHistory, recordVisit, removeHistoryEntry, resolveOmnibox, saveHistory, searchHistory,
 } from "./history.js";
+import { subscribeStorage } from "./storageSync.js";
 
 export default function OmniboxPanel() {
   const [history, setHistory] = useState(() => loadHistory());
@@ -10,7 +11,15 @@ export default function OmniboxPanel() {
   const [query, setQuery] = useState("");
 
   useEffect(() => { saveHistory(history); }, [history]);
-  useEffect(() => { const onRefresh = () => setHistory(loadHistory()); window.addEventListener("eidion:vc-refresh", onRefresh); return () => window.removeEventListener("eidion:vc-refresh", onRefresh); }, []);
+  useEffect(() => {
+    const refresh = () => {
+      const next = loadHistory();
+      setHistory((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const unsubscribe = subscribeStorage(HISTORY_KEY, refresh);
+    window.addEventListener("eidion:vc-refresh", refresh);
+    return () => { unsubscribe(); window.removeEventListener("eidion:vc-refresh", refresh); };
+  }, []);
 
   function open(entry) {
     setHistory((current) => recordVisit(current, entry));

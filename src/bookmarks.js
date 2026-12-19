@@ -1,5 +1,7 @@
 // Phase 5 (NEXUS Browser) stage 1: device-local bookmarks.
 // Pure logic, no network. Only http/https URLs are accepted (AEGIS).
+import { notifyStorageChange } from "./storageSync.js";
+
 export const BOOKMARKS_KEY = "eidion.bookmarks.v1";
 export const MAX_BOOKMARKS = 100;
 export const MAX_TITLE_CHARS = 120;
@@ -63,6 +65,9 @@ export function loadBookmarks(storage) {
 }
 
 export function saveBookmarks(list, storage) {
-  try { (storage || localStorage).setItem(BOOKMARKS_KEY, JSON.stringify(sanitizeBookmarks(list))); return true; }
-  catch { return false; }
+  try {
+    (storage || localStorage).setItem(BOOKMARKS_KEY, JSON.stringify(sanitizeBookmarks(list)));
+    if (!storage) notifyStorageChange(BOOKMARKS_KEY);
+    return true;
+  } catch { return false; }
 }

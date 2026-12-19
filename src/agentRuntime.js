@@ -2,13 +2,14 @@ import { logAudit } from "./audit";
 import { addBookmark, loadBookmarks, saveBookmarks } from "./bookmarks";
 import { loadHistory, recordVisit, resolveOmnibox, saveHistory } from "./history";
 import { createPlan, loadTasks, saveTasks } from "./agentTasks";
+import { notifyStorageChange, writeStored } from "./storageSync.js";
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const AGENT_TOOLS = ["open_app", "search", "bookmark", "memory_note", "note", "file", "task_list", "terminal", "external"];
 const GATED_WORDS = ["send", "email", "publish", "post", "pay", "buy", "spend", "delete", "remove", "share", "upload", "submit", "book", "order"];
 export function openApp(app) { window.dispatchEvent(new CustomEvent("eidion:open-app", { detail: { app } })); }
 function refresh() { window.dispatchEvent(new CustomEvent("eidion:vc-refresh")); }
 function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; } catch { return fallback; } }
-function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* best effort */ } }
+function writeJson(key, value) { writeStored(key, value); }
 export function fallbackPlan(goal) {
   const lower = goal.toLowerCase();
   const steps = [
@@ -76,7 +77,7 @@ export async function executeStep(step, goal) { logAudit("agent", "Tool " + step
   if (step.tool === "note") {
     openApp("notes");
     const existing = localStorage.getItem("eidion.notes.v1") || "";
-    localStorage.setItem("eidion.notes.v1", (existing ? existing + "\n\n" : "") + (step.text || goal));
+    localStorage.setItem("eidion.notes.v1", (existing ? existing + "\n\n" : "") + (step.text || goal)); notifyStorageChange("eidion.notes.v1");
     refresh(); return "Wrote note in Virtual Computer Notes.";
   }
   if (step.tool === "file") {
