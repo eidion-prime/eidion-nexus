@@ -110,76 +110,33 @@ export default function ChatPanel() {
 
   async function sendMessage(event) {
     event.preventDefault();
-
-    const message = input.trim();
-
-    if (!message || loading) return;
-
-    if (connection !== "online") {
-      setMessages((previous) => [
-        ...previous,
-        { role: "user", content: message },
-        {
-          role: "assistant",
-          content:
-            "EIDION is currently offline. Please check the backend connection.",
-        },
-      ]);
-      setInput("");
-      return;
-    }
-
-    const nextMessages = capMessages([
-      ...messages,
-      { role: "user", content: message.slice(0, MAX_MESSAGE_CHARS) },
-    ]);
-    setMessages(nextMessages);
-
-    setInput("");
-    setLoading(true);
-
+    const att = attachment;
+    const trimmed = input.trim() || (att ? "Summarize this file and list the key points." : "");
+    if (!trimmed || loading) return;
+    const userMessage = { role: "user", content: trimmed + (att ? "\n[Attached: " + att.name + "]" : "") };
+    const nextMessages = normalizeMessages([...messages, userMessage]);
+    setMessages(nextMessages); setInput(""); setAttachment(null); setLoading(true); setMemoryStatus("");
+    const history = messages.slice(-20).map((m) => ({ role: m.role, content: m.content }));
+    const message = att ? trimmed + "\n\n[Attached file: " + att.name + "]\n" + att.text : trimmed;
+    const payload = JSON.stringify({ message, history, conversation_id: conversationId });
     try {
-      const response = await fetch(`${API_URL}/api/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message,
-          conversation_id: conversationId,
-          history: nextMessages.slice(-HISTORY_SEND_LIMIT),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || data.error || "AI request failed");
-      }
-
-      setConversationId(data.conversation_id);
-      setProvider(data.provider || provider);
-
-      setMessages((previous) => [
-        ...previous,
-        {
-          role: "assistant",
-          content: String(data.reply || "").slice(0, MAX_MESSAGE_CHARS),
-        },
-      ]);
-    } catch (error) {
-      setMessages((previous) => [
-        ...previous,
-        {
-          role: "assistant",
-          content: `Connection error: ${error.message}`,
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
+      let streamed = "";
+      try { const out = await streamReply(API_URL, payload, (partial) => setMessages([...nextMessages, { role: "assistant", content: partial }])); streamed = out.reply || ""; if (out.provider) setProvider(out.provider); } catch (e) { streamed = ""; }
+      if (streamed.trim()) { setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: streamed.trim() }])); return; }
+      const response = await fetch(API_URL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "EIDION could not reply.");
+      if (data.provider) setProvider(data.provider);
+      setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: String(data.reply || "").trim() || "EIDION returned an empty reply." }]));
+    } catch (err) { setMemoryStatus(err.message || "EIDION could not reply."); setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: "I could not reach the EIDION engine just now. Please try again." }])); } finally { setLoading(false); }
   }
-
+  async function handleFile(event) {
+    const file = event.target.files && event.target.files[0]; event.target.value = "";
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { setMemoryStatus("File is too large. Maximum 8 MB."); return; }
+    setFileBusy(true); setMemoryStatus("");
+    try { const text = await extractFileText(file); setAttachment({ name: file.name, text }); } catch (err) { setMemoryStatus(err.message || "Could not read that file."); } finally { setFileBusy(false); }
+  }
   function clearMemory() {
     if (loading) return;
     try {
@@ -284,6 +241,7 @@ export default function ChatPanel() {
           >
             Import memory
           </button>
+          <button type="button" className="new-chat-button" onClick={exportAllData}>Export all data</button><label className="new-chat-button chat-file-label">{fileBusy ? "Reading file..." : "Attach file"}<input type="file" accept=".pdf,.txt,.csv,.md,.json" onChange={handleFile} hidden /></label><span className="chat-stream-badge">{loading ? "Streaming..." : "Streaming on"}</span>
           
           <input
             ref={importInputRef}

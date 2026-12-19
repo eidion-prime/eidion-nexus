@@ -207,3 +207,4 @@
   font-size: 12px;
   line-height: 1.5;
 }
+.chat-file-label{cursor:pointer}.chat-stream-badge{font-size:.8rem;opacity:.85;align-self:center}.chat-attach-chip{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.45rem .7rem;border:1px solid rgba(212,175,55,.45);border-radius:999px;margin:.4rem 0;font-size:.85rem}
