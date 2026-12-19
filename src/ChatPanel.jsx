@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./ChatPanel.css";
+import { extractFileText, exportAllData, streamReply } from "./chatExtras.js";
 import { exportMemory, parseMemoryImport } from "./memoryTransfer.js";
 
 const API_URL = (
@@ -61,8 +62,7 @@ export default function ChatPanel() {
     initialMemory.conversationId,
   );
   const [provider, setProvider] = useState("openai");
-  const [attachment, setAttachment] = useState(null);
-  const [fileBusy, setFileBusy] = useState(false);
+const [attachment, setAttachment] = useState(null); const [fileBusy, setFileBusy] = useState(false);
   const [memoryStatus, setMemoryStatus] = useState("");
   const importInputRef = useRef(null);
   useEffect(() => { const m=document.querySelector(".chat-messages"); if(m) m.scrollTop=m.scrollHeight; if(loading===false) document.querySelector(".chat-input")?.focus({preventScroll:true}); }, [messages, loading]);
@@ -114,7 +114,7 @@ export default function ChatPanel() {
     const trimmed = input.trim() || (att ? "Summarize this file and list the key points." : "");
     if (!trimmed || loading) return;
     const userMessage = { role: "user", content: trimmed + (att ? "\n[Attached: " + att.name + "]" : "") };
-    const nextMessages = normalizeMessages([...messages, userMessage]);
+    const nextMessages = capMessages([...messages, userMessage]);
     setMessages(nextMessages); setInput(""); setAttachment(null); setLoading(true); setMemoryStatus("");
     const history = messages.slice(-20).map((m) => ({ role: m.role, content: m.content }));
     const message = att ? trimmed + "\n\n[Attached file: " + att.name + "]\n" + att.text : trimmed;
@@ -122,13 +122,13 @@ export default function ChatPanel() {
     try {
       let streamed = "";
       try { const out = await streamReply(API_URL, payload, (partial) => setMessages([...nextMessages, { role: "assistant", content: partial }])); streamed = out.reply || ""; if (out.provider) setProvider(out.provider); } catch (e) { streamed = ""; }
-      if (streamed.trim()) { setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: streamed.trim() }])); return; }
+      if (streamed.trim()) { setMessages(capMessages([...nextMessages, { role: "assistant", content: streamed.trim() }])); return; }
       const response = await fetch(API_URL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || "EIDION could not reply.");
       if (data.provider) setProvider(data.provider);
-      setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: String(data.reply || "").trim() || "EIDION returned an empty reply." }]));
-    } catch (err) { setMemoryStatus(err.message || "EIDION could not reply."); setMessages(normalizeMessages([...nextMessages, { role: "assistant", content: "I could not reach the EIDION engine just now. Please try again." }])); } finally { setLoading(false); }
+      setMessages(capMessages([...nextMessages, { role: "assistant", content: String(data.reply || "").trim() || "EIDION returned an empty reply." }]));
+    } catch (err) { setMemoryStatus(err.message || "EIDION could not reply."); setMessages(capMessages([...nextMessages, { role: "assistant", content: "I could not reach the EIDION engine just now. Please try again." }])); } finally { setLoading(false); }
   }
   async function handleFile(event) {
     const file = event.target.files && event.target.files[0]; event.target.value = "";
