@@ -11,6 +11,7 @@ import * as THREE from "three";
 import "./App.css";
 import ChatPanel from "./ChatPanel";
 import BookmarksPanel from "./BookmarksPanel";
+import OmniboxPanel from "./OmniboxPanel";
 import ErrorBoundary from "./ErrorBoundary";
 
 const BRAIN_URL = `${import.meta.env.BASE_URL}models/brain.glb`;
@@ -283,6 +284,7 @@ export default function App() {
       </div>
 
       <BookmarksPanel />
+        <OmniboxPanel />
 
       <footer>
         <span>EIDION TECHNOLOGIES</span>
