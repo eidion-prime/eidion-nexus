@@ -61,6 +61,8 @@ export default function ChatPanel() {
     initialMemory.conversationId,
   );
   const [provider, setProvider] = useState("openai");
+  const [attachment, setAttachment] = useState(null);
+  const [fileBusy, setFileBusy] = useState(false);
   const [memoryStatus, setMemoryStatus] = useState("");
   const importInputRef = useRef(null);
   useEffect(() => { const m=document.querySelector(".chat-messages"); if(m) m.scrollTop=m.scrollHeight; if(loading===false) document.querySelector(".chat-input")?.focus({preventScroll:true}); }, [messages, loading]);
