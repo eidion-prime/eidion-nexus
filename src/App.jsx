@@ -288,7 +288,7 @@ export default function App() {
 
       <div id="command-centre">
         <NavShell />
-      <ChatPanel />
+      <section aria-label="Command Centre chat"><ChatPanel /></section>
       </div>
 
       <VoicePanel />

@@ -9,14 +9,14 @@ async function askWorker(prompt) {
 }
 function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; } catch { return fallback; } }
 function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* best effort */ } }
-const TABS = ["Deep Research", "Scheduled", "Document Studio", "Sub-agents", "Translation", "Camera Ask", "Personas", "Finance", "MCP Connectors", "Privacy / Tor-safe"];
+const TABS = ["Deep Research", "Scheduled", "Document Studio", "Sub-agents", "Translation", "Camera Ask", "Personas", "Finance", "MCP Connectors", "Privacy / Tor-safe", "Image Studio", "Code", "Projects", "Offline"];
 export default function FeaturesPanel() {
   const [tab, setTab] = useState(TABS[0]);
   return (<section className="features-panel" aria-label="EIDION advanced features">
     <p className="features-kicker">EIDION ADVANCED SUITE</p><h2>Advanced Features</h2>
     <p>Deep research, scheduling, documents, parallel sub-agents, translation, camera, personas, finance and MCP connectors — free, in-browser, approval-gated.</p>
     <nav className="features-tabs" aria-label="Feature tabs">{TABS.map((name) => <button key={name} type="button" className={tab === name ? "active" : ""} onClick={() => setTab(name)}>{name}</button>)}</nav>
-    {tab === "Deep Research" ? <DeepResearch /> : null}{tab === "Scheduled" ? <Scheduled /> : null}{tab === "Document Studio" ? <DocumentStudio /> : null}{tab === "Sub-agents" ? <SubAgents /> : null}{tab === "Translation" ? <Translation /> : null}{tab === "Camera Ask" ? <CameraAsk /> : null}{tab === "Personas" ? <Personas /> : null}{tab === "Finance" ? <Finance /> : null}{tab === "MCP Connectors" ? <Connectors /> : null}{tab === "Privacy / Tor-safe" ? <PrivacyTor /> : null}
+    {tab === "Deep Research" ? <DeepResearch /> : null}{tab === "Scheduled" ? <Scheduled /> : null}{tab === "Document Studio" ? <DocumentStudio /> : null}{tab === "Sub-agents" ? <SubAgents /> : null}{tab === "Translation" ? <Translation /> : null}{tab === "Camera Ask" ? <CameraAsk /> : null}{tab === "Personas" ? <Personas /> : null}{tab === "Finance" ? <Finance /> : null}{tab === "MCP Connectors" ? <Connectors /> : null}{tab === "Privacy / Tor-safe" ? <PrivacyTor /> : null}{tab === "Image Studio" ? <ImageStudio /> : null}{tab === "Code" ? <CodeInterpreter /> : null}{tab === "Projects" ? <Projects /> : null}{tab === "Offline" ? <OfflineModel /> : null}
   </section>);
 }
 function DeepResearch() {
