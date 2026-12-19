@@ -287,7 +287,8 @@ export default function App() {
       {/* ONE CHAT PANEL ONLY */}
 
       <div id="command-centre">
-        <ChatPanel />
+        <NavShell />
+      <ChatPanel />
       </div>
 
       <VoicePanel />
@@ -296,7 +297,6 @@ export default function App() {
       <VirtualComputer />
       <AegisPanel />
       <FeaturesPanel />
-      <NavShell />
 
       <BookmarksPanel />
 
