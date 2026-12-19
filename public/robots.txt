@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eidion-prime.github.io/eidion-nexus/sitemap.xml
