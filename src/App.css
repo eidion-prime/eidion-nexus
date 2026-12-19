@@ -454,3 +454,9 @@ footer {
     padding: 15px;
   }
 }
+/* critique fixes: mobile dock, focus, active states */
+.neural-controls button:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid rgb(125,211,252); outline-offset: 2px; }
+.neural-controls button:active { transform: scale(.94); background: rgba(212,175,55,.38)!important; }
+.neural-controls button[aria-pressed="true"] { background: rgba(61,255,122,.28)!important; color: rgb(220,252,231)!important; }
+@media (max-width: 760px) { .brain-stage { margin-bottom: 118px!important; } .neural-controls { bottom: 88px!important; right: 8px!important; max-width: 190px!important; } .core-label { bottom: 96px!important; } body { padding-bottom: 110px!important; } }
+@media (min-width: 761px) { .brain-stage { margin-bottom: 28px; } }
