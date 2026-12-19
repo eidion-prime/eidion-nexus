@@ -61,8 +61,8 @@ export async function executeStep(step, goal) {
   }
   if (step.tool === "bookmark") {
     openApp("browser");
-    saveBookmarks(addBookmark(loadBookmarks(), step.title || "EIDION Agent", step.url || "https://duckduckgo.com/?q=" + encodeURIComponent(goal)));
-    refresh(); return "Bookmarked " + (step.url || goal);
+    const url = step.url || "https://duckduckgo.com/?q=" + encodeURIComponent(goal); const added = addBookmark(loadBookmarks(), step.title || "EIDION Agent", url); if (!added.ok) throw new Error(added.error); saveBookmarks(added.bookmarks);
+    refresh(); return "Bookmarked " + url;
   }
   if (step.tool === "memory_note") {
     openApp("memory");
