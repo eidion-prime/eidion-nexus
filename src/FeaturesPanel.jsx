@@ -9,14 +9,14 @@ async function askWorker(prompt) {
 }
 function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; } catch { return fallback; } }
 function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* best effort */ } }
-const TABS = ["Deep Research", "Scheduled", "Document Studio", "Sub-agents", "Translation", "Camera Ask", "Personas", "Finance", "MCP Connectors", "Privacy / Tor-safe", "Image Studio", "Code", "Projects", "Offline"];
+const TABS = ["Deep Research", "Scheduled", "Document Studio", "Sub-agents", "Translation", "Camera Ask", "Personas", "Finance", "MCP Connectors", "Privacy / Tor-safe", "Image Studio", "Code", "Projects", "Offline", "Settings"];
 export default function FeaturesPanel() {
   const [tab, setTab] = useState(TABS[0]);
   return (<section className="features-panel" aria-label="EIDION advanced features">
     <p className="features-kicker">EIDION ADVANCED SUITE</p><h2>Advanced Features</h2>
     <p>Deep research, scheduling, documents, parallel sub-agents, translation, camera, personas, finance and MCP connectors — free, in-browser, approval-gated.</p>
     <nav className="features-tabs" aria-label="Feature tabs">{TABS.map((name) => <button key={name} type="button" className={tab === name ? "active" : ""} onClick={() => setTab(name)}>{name}</button>)}</nav>
-    {tab === "Deep Research" ? <DeepResearch /> : null}{tab === "Scheduled" ? <Scheduled /> : null}{tab === "Document Studio" ? <DocumentStudio /> : null}{tab === "Sub-agents" ? <SubAgents /> : null}{tab === "Translation" ? <Translation /> : null}{tab === "Camera Ask" ? <CameraAsk /> : null}{tab === "Personas" ? <Personas /> : null}{tab === "Finance" ? <Finance /> : null}{tab === "MCP Connectors" ? <Connectors /> : null}{tab === "Privacy / Tor-safe" ? <PrivacyTor /> : null}{tab === "Image Studio" ? <ImageStudio /> : null}{tab === "Code" ? <CodeInterpreter /> : null}{tab === "Projects" ? <Projects /> : null}{tab === "Offline" ? <OfflineModel /> : null}
+    {tab === "Deep Research" ? <DeepResearch /> : null}{tab === "Scheduled" ? <Scheduled /> : null}{tab === "Document Studio" ? <DocumentStudio /> : null}{tab === "Sub-agents" ? <SubAgents /> : null}{tab === "Translation" ? <Translation /> : null}{tab === "Camera Ask" ? <CameraAsk /> : null}{tab === "Personas" ? <Personas /> : null}{tab === "Finance" ? <Finance /> : null}{tab === "MCP Connectors" ? <Connectors /> : null}{tab === "Privacy / Tor-safe" ? <PrivacyTor /> : null}{tab === "Image Studio" ? <ImageStudio /> : null}{tab === "Code" ? <CodeInterpreter /> : null}{tab === "Projects" ? <Projects /> : null}{tab === "Offline" ? <OfflineModel /> : null}{tab === "Settings" ? <SettingsCentre /> : null}
   </section>);
 }
 function DeepResearch() {
@@ -87,4 +87,27 @@ function PrivacyTor() {
     {link.trim() ? <article className="features-output">{isOnion ? "⚠ .onion link detected. Do not open it in this browser. If it is a legal, publicly-known resource, open it only in official Tor Browser. EIDION will not fetch it." : "Normal web link — no .onion detected."}</article> : null}
     <h4>Publicly-known legal onion resources</h4><ul className="features-list"><li>Tor Project — torproject.org (download Tor Browser)</li><li>DuckDuckGo onion service (published by DuckDuckGo)</li><li>BBC onion service (published by the BBC)</li><li>CIA onion service (published by the CIA)</li></ul>
     <div className="features-form"><button type="button" onClick={explain} disabled={busy}>{busy ? "Explaining…" : "AI explain Tor safely"}</button></div>{answer ? <article className="features-output">{answer}</article> : null}</div>;
+}
+function SettingsCentre() {
+  const [theme, setTheme] = useState(() => localStorage.getItem("eidion.theme.v1") || "gold");
+  const [streaming, setStreaming] = useState(() => localStorage.getItem("eidion.streaming.v1") === "1");
+  const [providers, setProviders] = useState(null);
+  const [prompt, setPrompt] = useState("Reply with exactly: STREAM OK");
+  const [out, setOut] = useState(""); const [busy, setBusy] = useState(false);
+  function applyTheme(next) { setTheme(next); localStorage.setItem("eidion.theme.v1", next); document.documentElement.dataset.theme = next; logAudit("settings", "Theme " + next); }
+  async function loadProviders() { try { const r = await fetch(API_URL + "/api/providers"); setProviders(await r.json()); } catch { setProviders({ detail: "Providers endpoint unreachable" }); } }
+  async function streamTest() {
+    if (busy) return; setBusy(true); setOut(""); logAudit("settings", "Streaming chat test");
+    try {
+      const r = await fetch(API_URL + "/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: prompt }) });
+      const reader = r.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
+      for (;;) { const { done, value } = await reader.read(); if (done) break; buffer += decoder.decode(value, { stream: true }); const lines = buffer.split("\n\n"); buffer = lines.pop(); for (const line of lines) { if (!line.startsWith("data: ") || line.includes("[DONE]")) continue; try { setOut((prev) => prev + (JSON.parse(line.slice(6)).delta || "")); } catch { /* partial */ } } }
+    } catch { setOut("Streaming failed — engine unreachable."); }
+    setBusy(false);
+  }
+  return <div><h3>Settings Centre</h3>
+    <h4>Theme</h4><div className="features-form">{[["gold", "Nexus Gold"], ["cyan", "Cyan HUD"], ["violet", "Violet Nebula"], ["emerald", "Emerald AEGIS"]].map(([id, label]) => <button key={id} type="button" onClick={() => applyTheme(id)}>{theme === id ? "✓ " : ""}{label}</button>)}</div>
+    <h4>AI providers</h4><p>Gemini primary; Groq and OpenRouter free fallbacks activate automatically when their keys are added as Worker secrets. No keys in the frontend.</p><div className="features-form"><button type="button" onClick={loadProviders}>Check providers</button></div>{providers ? <pre className="features-output">{JSON.stringify(providers, null, 2)}</pre> : null}
+    <h4>Streaming chat</h4><label><input type="checkbox" checked={streaming} onChange={(e) => { setStreaming(e.target.checked); localStorage.setItem("eidion.streaming.v1", e.target.checked ? "1" : "0"); }} /> Prefer streaming replies</label><div className="features-form"><input aria-label="Streaming prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} /><button type="button" onClick={streamTest} disabled={busy}>{busy ? "Streaming…" : "Stream reply"}</button></div>{out ? <article className="features-output">{out}</article> : null}
+  </div>;
 }

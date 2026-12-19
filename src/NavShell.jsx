@@ -36,7 +36,7 @@ export default function NavShell() {
     if (section) window.scrollTo({ top: 0, behavior: "smooth" });
   }
   useEffect(() => {
-    const timer = setTimeout(() => applyTab("chat"), 300);
+    document.documentElement.dataset.theme = localStorage.getItem("eidion.theme.v1") || "gold"; const timer = setTimeout(() => applyTab("chat"), 300);
     const onOpenApp = () => applyTab("computer");
     window.addEventListener("eidion:open-app", onOpenApp);
     const onKey = (event) => {
