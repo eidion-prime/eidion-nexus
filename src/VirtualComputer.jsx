@@ -133,8 +133,8 @@ function AppBody({ app, tick, pairCode, setPairCode, pairStatus, setPairStatus, 
           <input aria-label="Virtual browser address" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Search or web address" />
           <button type="submit" disabled={!address.trim()}>Go</button>
         </form>
-        <h4>History</h4>{history.length ? <ul className="vc-list">{history.slice(0, 6).map((item) => <li key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.query}</a></li>)}</ul> : <p>No history yet.</p>}
-        <h4>Bookmarks</h4>{bookmarks.length ? <ul className="vc-list">{bookmarks.slice(0, 6).map((item) => <li key={item.id}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></li>)}</ul> : <p>No bookmarks yet.</p>}
+        <h4>History</h4>{history.length ? <ul className="vc-list">{history.slice(0, 6).map((item) => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></li>)}</ul> : <p>No history yet.</p>}
+        <h4>Bookmarks</h4>{bookmarks.length ? <ul className="vc-list">{bookmarks.slice(0, 6).map((item) => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></li>)}</ul> : <p>No bookmarks yet.</p>}
       </div>
     );
   }

@@ -57,7 +57,7 @@ export async function executeStep(step, goal) {
     const resolved = resolveOmnibox(step.query || goal);
     if (!resolved) throw new Error("Could not resolve search.");
     saveHistory(recordVisit(loadHistory(), resolved)); refresh();
-    return "Searched: " + resolved.query + " -> " + resolved.url;
+    return "Searched: " + resolved.title + " -> " + resolved.url;
   }
   if (step.tool === "bookmark") {
     openApp("browser");
