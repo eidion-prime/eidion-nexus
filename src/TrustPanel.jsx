@@ -77,12 +77,16 @@ function Pricing() {
     <p>No independent benchmarks exist yet, so none are claimed. What you can measure yourself: the health/test-ping latency above (live, from your device), and the production JS bundle size reported by the build in the public Actions logs. Treat any future benchmark here as reproducible or it will not be posted.</p>
   </section>);
 }
+function Traction() { const [visits, setVisits] = useState(() => { try { if (!sessionStorage.getItem("eidion_counted")) { sessionStorage.setItem("eidion_counted", "1"); const n = Number(localStorage.getItem("eidion_visits") || 0) + 1; localStorage.setItem("eidion_visits", String(n)); return n; } return Number(localStorage.getItem("eidion_visits") || 0); } catch { return 0; } });
+return (<section id="traction" style={card} aria-label="Traction and pricing honesty"><h2 style={h}>Traction & pricing — honest edition</h2><p style={p}><b>Free community tier:</b> everything on this site today is free ($0). No card, no trial, no paywall.</p><p style={p}><b>Pro (planned, not for sale):</b> a Pro tier is on the roadmap only. No price has been set, there is no checkout, and nobody can subscribe yet. Any future price will be published here before anyone is charged.</p>
+<p style={p}><b>No fake traction:</b> revenue is $0, paying subscribers are 0, and we publish no user counts we cannot prove. If a number appears here later, its source and date will appear with it.</p><p style={p}><b>Your local usage counter:</b> this browser has opened this page {visits} time(s). That counter lives only in your browser local storage, is never sent to our server, and is not a global user count. <button style={btn} onClick={() => { try { localStorage.removeItem("eidion_visits"); } catch {} setVisits(0); }}>Reset local counter</button></p>
+<p style={p}><b>Monetization roadmap:</b> 1) keep the free community tier while running costs stay $0; 2) only consider a paid Pro tier if real usage creates real costs; 3) publish pricing, limits, and cancellation terms before launch; 4) never sell camera data or chat data. Until then: free, $0 revenue, 0 subscribers — honestly.</p></section>); }
 export default function TrustPanel() {
   return (<div>
     <BackendProof />
     <SuiteDocs />
     <Privacy />
-    <Pricing />
+    <Pricing /><Traction />
     <footer style={{ ...card, textAlign: "center" }} aria-label="Site footer">
       <nav aria-label="Footer" style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
         <a style={link} href="#privacy">Privacy</a>
