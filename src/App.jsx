@@ -16,6 +16,7 @@ import AgentPanel from "./AgentPanel";
 import VirtualComputer from "./VirtualComputer";
 import VoicePanel from "./VoicePanel";
 import AegisPanel from "./AegisPanel";
+import ProfilePanel from "./ProfilePanel";
 import FeaturesPanel from "./FeaturesPanel";
 import TrustPanel from "./TrustPanel";
 import GrowthPanel from "./GrowthPanel";
@@ -301,6 +302,7 @@ export default function App() {
         <AgentPanel />
       <VirtualComputer />
       <AegisPanel />
+      <ProfilePanel />
       <FeaturesPanel />
 <TrustPanel />
 <GrowthPanel />
