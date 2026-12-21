@@ -1,3 +1,5 @@
+html body main.nexus .neural-controls.neural-controls.neural-controls{top:104px!important;right:28px!important;padding-top:10px!important}
+@media(max-width:760px){html body main.nexus .neural-controls.neural-controls.neural-controls{top:96px!important;right:24px!important}}
 /* Final overlay positioning */
 html body main.nexus .neural-controls.neural-controls{top:88px!important;right:22px!important;transform:none!important}
 html body main.nexus .neural-controls.neural-controls button[aria-label^='Enable hand'],html body main.nexus .neural-controls.neural-controls button[aria-label^='Disable hand']{font-size:0!important;overflow:hidden!important;white-space:nowrap!important}
