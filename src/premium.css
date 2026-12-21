@@ -1,3 +1,8 @@
+/* Final overlay positioning */
+html body main.nexus .neural-controls.neural-controls{top:88px!important;right:22px!important;transform:none!important}
+html body main.nexus .neural-controls.neural-controls button[aria-label^='Enable hand'],html body main.nexus .neural-controls.neural-controls button[aria-label^='Disable hand']{font-size:0!important;overflow:hidden!important;white-space:nowrap!important}
+html body main.nexus .neural-controls.neural-controls button[aria-label^='Enable hand']::before,html body main.nexus .neural-controls.neural-controls button[aria-label^='Disable hand']::before{content:'Hand';font-size:9px!important}
+@media(max-width:760px){html body main.nexus .hero .hero-copy.hero-copy{bottom:118px!important}html body main.nexus .hero.hero::after{bottom:96px!important}html body main.nexus .neural-controls.neural-controls{top:80px!important;right:18px!important}}
 /* Controls structure fix: video, status, button rail, hint */
 html body main.nexus .neural-controls{width:auto!important;max-width:none!important;overflow:visible!important}
 html body main.nexus .neural-controls>div:has(>button[aria-label='Zoom in']){display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important}
