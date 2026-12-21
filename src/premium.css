@@ -1,3 +1,5 @@
+html body main.nexus #command-centre{position:relative!important;z-index:10!important;width:min(980px,calc(100% - 32px))!important;margin:0 auto!important;padding:56px 0 96px!important;scroll-margin-top:16px!important}
+html body main.nexus section[aria-label^='Command Centre']{position:relative!important;width:100%!important;margin:0!important}
 /* Chat below fold must remain reachable: page scrolls, pinch zoom preserved */
 html,html body{height:auto!important;min-height:100%!important;overflow-y:auto!important}
 html body #root{height:auto!important;min-height:100dvh!important;overflow:visible!important}
